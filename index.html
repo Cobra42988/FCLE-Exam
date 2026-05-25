@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="FCLE Exam"/>
+  <meta name="theme-color" content="#0f172a"/>
+  <link rel="manifest" href="manifest.json"/>
+  <link rel="apple-touch-icon" href="icon-192.png"/>
+  <title>FCLE Practice Exam</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface2: #263348;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accentDark: #1d4ed8;
+      --good: #22c55e;
+      --goodBg: rgba(34,197,94,.12);
+      --bad: #ef4444;
+      --badBg: rgba(239,68,68,.12);
+      --warn: #f59e0b;
+      --warnBg: rgba(245,158,11,.12);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; height: 100%; background: var(--bg); color: var(--text); font-family: 'Sora', sans-serif; overflow-x: hidden; }
+
+    /* ── SPLASH SCREEN ── */
+    #splash {
+      position: fixed; inset: 0; z-index: 999;
+      background: linear-gradient(160deg, #0f172a 0%, #1e3a8a 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 40px 24px;
+    }
+    #splash .logo { font-size: 72px; margin-bottom: 16px; }
+    #splash h1 { font-size: 28px; font-weight: 800; text-align: center; margin: 0 0 8px; }
+    #splash p { color: #93c5fd; text-align: center; margin: 0 0 48px; line-height: 1.5; }
+    #splash .start-btn {
+      background: var(--accent); color: white; border: none; border-radius: 16px;
+      padding: 16px 40px; font-size: 18px; font-weight: 700; font-family: 'Sora', sans-serif;
+      cursor: pointer; width: 100%; max-width: 300px; box-shadow: 0 8px 32px rgba(59,130,246,.4);
+    }
+    #splash .stat { color: #64748b; font-size: 14px; margin-top: 16px; }
+
+    /* ── HEADER ── */
+    header {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(15,23,42,.92); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(var(--safe-top) + 12px) 16px 12px;
+    }
+    .header-inner { display: flex; align-items: center; gap: 12px; }
+    .back-btn {
+      background: var(--surface); border: none; border-radius: 10px; color: var(--text);
+      width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;
+      font-size: 18px; cursor: pointer; flex-shrink: 0;
+    }
+    .header-title { font-weight: 700; font-size: 16px; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .header-right { display: flex; gap: 8px; align-items: center; }
+    .progress-pill {
+      background: var(--surface); border-radius: 20px; padding: 4px 10px;
+      font-size: 12px; font-weight: 600; color: var(--muted); font-family: 'DM Mono', monospace; white-space: nowrap;
+    }
+
+    /* ── PROGRESS BAR ── */
+    .progress-bar-wrap { height: 3px; background: var(--border); }
+    .progress-bar-fill { height: 100%; background: var(--accent); transition: width .4s ease; }
+
+    /* ── MAIN CONTENT ── */
+    main { padding: 0 0 calc(var(--safe-bottom) + 80px); }
+
+    /* ── SECTION HOME ── */
+    #homeScreen { display: none; }
+    .home-hero { padding: 28px 20px 20px; }
+    .home-hero h2 { font-size: 22px; font-weight: 800; margin: 0 0 6px; }
+    .home-hero p { color: var(--muted); font-size: 14px; margin: 0; line-height: 1.5; }
+
+    .score-card {
+      margin: 0 16px 16px;
+      background: linear-gradient(135deg, #1e3a8a, #1d4ed8);
+      border-radius: 20px; padding: 20px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .score-card .label { font-size: 13px; color: #93c5fd; font-weight: 600; margin-bottom: 4px; }
+    .score-card .big { font-size: 36px; font-weight: 800; line-height: 1; }
+    .score-card .sub { font-size: 13px; color: #93c5fd; margin-top: 4px; }
+    .score-card .pct { font-size: 48px; font-weight: 800; color: #fff; }
+
+    .section-list { padding: 0 16px; }
+    .section-list h3 { font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin: 0 0 10px; }
+    .section-row {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 14px 16px; margin-bottom: 10px; display: flex; align-items: center; gap: 14px;
+      cursor: pointer; transition: background .15s;
+    }
+    .section-row:active { background: var(--surface2); }
+    .section-icon { font-size: 24px; flex-shrink: 0; }
+    .section-info { flex: 1; min-width: 0; }
+    .section-name { font-weight: 700; font-size: 14px; line-height: 1.3; }
+    .section-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .section-chevron { color: var(--muted); font-size: 18px; }
+    .mini-bar { height: 4px; background: var(--border); border-radius: 4px; margin-top: 6px; }
+    .mini-bar-fill { height: 100%; border-radius: 4px; background: var(--accent); transition: width .4s; }
+
+    /* ── ACTION BUTTONS ── */
+    .action-row { display: flex; gap: 10px; padding: 0 16px 16px; }
+    .action-btn {
+      flex: 1; border: none; border-radius: 14px; padding: 14px 12px;
+      font-family: 'Sora', sans-serif; font-weight: 700; font-size: 14px;
+      cursor: pointer; transition: opacity .15s;
+    }
+    .action-btn:active { opacity: .8; }
+    .btn-primary { background: var(--accent); color: white; }
+    .btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: rgba(239,68,68,.12); color: var(--bad); border: 1px solid rgba(239,68,68,.3); }
+
+    /* ── QUIZ SCREEN ── */
+    #quizScreen { display: none; }
+    .q-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+      background: rgba(15,23,42,.95); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 12px 16px calc(var(--safe-bottom) + 12px);
+      display: flex; gap: 10px;
+    }
+    .q-nav button { flex: 1; border: none; border-radius: 12px; padding: 14px; font-family: 'Sora', sans-serif; font-weight: 700; font-size: 15px; cursor: pointer; }
+    .q-prev { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+    .q-next { background: var(--accent); color: white; }
+    .q-next:disabled { background: var(--surface); color: var(--muted); }
+
+    .question-wrap { padding: 20px 16px; }
+    .q-counter { font-size: 12px; font-weight: 700; color: var(--muted); font-family: 'DM Mono', monospace; margin-bottom: 8px; text-transform: uppercase; letter-spacing: .08em; }
+    .q-section-tag { display: inline-block; background: rgba(59,130,246,.15); color: #93c5fd; border-radius: 20px; padding: 3px 10px; font-size: 11px; font-weight: 700; margin-bottom: 14px; }
+    .q-text { font-size: 18px; font-weight: 700; line-height: 1.4; margin-bottom: 6px; }
+    .q-passage { white-space: pre-line; background: var(--surface2); border-left: 3px solid var(--accent); padding: 12px; border-radius: 10px; margin: 12px 0; font-size: 14px; color: var(--muted); line-height: 1.6; }
+
+    .options { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
+    .opt-label {
+      display: flex; align-items: flex-start; gap: 12px;
+      background: var(--surface); border: 2px solid var(--border); border-radius: 14px;
+      padding: 14px; cursor: pointer; transition: border-color .15s, background .15s;
+    }
+    .opt-label:active { background: var(--surface2); }
+    .opt-label.selected { border-color: var(--accent); background: rgba(59,130,246,.1); }
+    .opt-label.correct-ans { border-color: var(--good); background: var(--goodBg); }
+    .opt-label.wrong-ans { border-color: var(--bad); background: var(--badBg); }
+    .opt-label input { display: none; }
+    .opt-circle {
+      width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 800; flex-shrink: 0; margin-top: 1px;
+      font-family: 'DM Mono', monospace; color: var(--muted);
+    }
+    .opt-label.selected .opt-circle { border-color: var(--accent); color: var(--accent); background: rgba(59,130,246,.15); }
+    .opt-label.correct-ans .opt-circle { border-color: var(--good); color: var(--good); background: var(--goodBg); }
+    .opt-label.wrong-ans .opt-circle { border-color: var(--bad); color: var(--bad); background: var(--badBg); }
+    .opt-text { font-size: 15px; line-height: 1.4; flex: 1; padding-top: 2px; }
+
+    .feedback-box {
+      margin-top: 16px; padding: 14px; border-radius: 14px;
+      font-size: 14px; line-height: 1.5; font-weight: 600; display: none;
+    }
+    .feedback-box.show { display: block; }
+    .feedback-box.correct { background: var(--goodBg); border: 1px solid rgba(34,197,94,.3); color: #86efac; }
+    .feedback-box.incorrect { background: var(--badBg); border: 1px solid rgba(239,68,68,.3); color: #fca5a5; }
+    .feedback-box.unanswered { background: var(--warnBg); border: 1px solid rgba(245,158,11,.3); color: #fcd34d; }
+
+    /* ── RESULTS SCREEN ── */
+    #resultsScreen { display: none; }
+    .results-hero { padding: 32px 20px 24px; text-align: center; }
+    .results-score-ring {
+      width: 120px; height: 120px; border-radius: 50%;
+      background: conic-gradient(var(--accent) var(--pct), var(--surface2) 0);
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 20px; position: relative;
+    }
+    .results-score-ring::before {
+      content: ''; position: absolute; inset: 10px;
+      background: var(--bg); border-radius: 50%;
+    }
+    .results-score-inner { position: relative; z-index: 1; text-align: center; }
+    .results-pct { font-size: 28px; font-weight: 800; }
+    .results-label { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .results-hero h2 { font-size: 22px; font-weight: 800; margin: 0 0 8px; }
+    .results-verdict { font-size: 15px; color: var(--muted); }
+    .results-verdict.pass { color: var(--good); }
+    .results-verdict.fail { color: var(--warn); }
+
+    .results-table { margin: 0 16px; background: var(--surface); border-radius: 16px; overflow: hidden; border: 1px solid var(--border); }
+    .rt-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-bottom: 1px solid var(--border); }
+    .rt-row:last-child { border-bottom: none; }
+    .rt-section { flex: 1; font-size: 13px; font-weight: 600; line-height: 1.3; }
+    .rt-score { font-size: 13px; font-weight: 700; font-family: 'DM Mono', monospace; color: var(--accent); }
+    .rt-pct { font-size: 12px; color: var(--muted); font-family: 'DM Mono', monospace; min-width: 38px; text-align: right; }
+
+    /* ── INSTALL BANNER ── */
+    #installBanner {
+      display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
+      background: #1e3a8a; border-top: 1px solid #3b82f6; padding: 14px 16px;
+      align-items: center; gap: 12px;
+    }
+    #installBanner p { margin: 0; font-size: 13px; font-weight: 600; flex: 1; }
+    #installBanner button { background: var(--accent); color: white; border: none; border-radius: 10px; padding: 8px 16px; font-weight: 700; font-size: 13px; font-family: 'Sora', sans-serif; cursor: pointer; }
+    #installBanner .dismiss { background: none; color: var(--muted); font-size: 20px; padding: 4px 8px; }
+  </style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="logo">🏛️</div>
+  <h1>FCLE Practice Exam</h1>
+  <p>80 multiple-choice questions across four civic literacy areas. Instant scoring and detailed feedback.</p>
+  <button class="start-btn" onclick="startApp()">Start Practice</button>
+  <p class="stat">80 Questions · 4 Sections · Offline Ready</p>
+</div>
+
+<!-- HEADER -->
+<header id="appHeader" style="display:none">
+  <div class="header-inner">
+    <button class="back-btn" id="backBtn" onclick="goHome()" style="display:none">←</button>
+    <div class="header-title" id="headerTitle">FCLE Practice Exam</div>
+    <div class="header-right">
+      <div class="progress-pill" id="progressPill">0 / 80</div>
+    </div>
+  </div>
+  <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressFill" style="width:0%"></div></div>
+</header>
+
+<!-- HOME -->
+<main>
+<div id="homeScreen">
+  <div class="home-hero">
+    <h2>Your Practice Hub</h2>
+    <p>Answer all 80 questions, then submit for scoring and feedback by section.</p>
+  </div>
+
+  <div class="score-card" id="scoreCard">
+    <div>
+      <div class="label">Answered</div>
+      <div class="big" id="homeAnswered">0</div>
+      <div class="sub">of 80 questions</div>
+    </div>
+    <div class="pct" id="homePct">—</div>
+  </div>
+
+  <div class="action-row">
+    <button class="action-btn btn-primary" onclick="openQuiz(0)">📝 Continue Exam</button>
+    <button class="action-btn btn-secondary" onclick="submitTest()">✅ Submit</button>
+  </div>
+  <div class="action-row">
+    <button class="action-btn btn-secondary" onclick="showMissed()">⚠️ Missed Only</button>
+    <button class="action-btn btn-danger" onclick="resetTest()">↺ Reset</button>
+  </div>
+
+  <div class="section-list">
+    <h3>Sections</h3>
+    <div id="sectionList"></div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div id="quizScreen">
+  <div class="question-wrap" id="questionWrap"></div>
+  <div class="q-nav">
+    <button class="q-prev" onclick="prevQ()">← Prev</button>
+    <button class="q-next" id="nextBtn" onclick="nextQ()">Next →</button>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div id="resultsScreen">
+  <div class="results-hero">
+    <div class="results-score-ring" id="scoreRing">
+      <div class="results-score-inner">
+        <div class="results-pct" id="resPct">0%</div>
+        <div class="results-label">SCORE</div>
+      </div>
+    </div>
+    <h2 id="resTitle">Results</h2>
+    <div class="results-verdict" id="resVerdict"></div>
+  </div>
+  <div class="results-table" id="resultsTable"></div>
+  <div class="action-row" style="margin-top:16px; padding: 0 16px 16px;">
+    <button class="action-btn btn-secondary" onclick="goHome()">← Back</button>
+    <button class="action-btn btn-secondary" onclick="reviewQuiz()">Review Answers</button>
+  </div>
+</div>
+</main>
+
+<!-- INSTALL BANNER (iOS) -->
+<div id="installBanner">
+  <p>📲 Add to Home Screen for the best experience!</p>
+  <button onclick="dismissInstall()">Got it</button>
+  <button class="dismiss" onclick="dismissInstall()">✕</button>
+</div>
+
+<script>
+const QUESTIONS = [
+{n:1,section:'Principles of American Democracy',q:'Which idea says that government gets its authority from the people it governs?',o:{A:'Divine right',B:'Consent of the governed',C:'Judicial review',D:'Martial law'},a:'B',x:'Consent of the governed means the people are the source of legitimate government power.'},
+{n:2,section:'Principles of American Democracy',q:'A government divides power among legislative, executive, and judicial branches. Which principle is being used?',o:{A:'Separation of powers',B:'Direct democracy',C:'Popular referendum',D:'Federal preemption'},a:'A',x:'Separation of powers assigns lawmaking, enforcement, and interpretation to different branches.'},
+{n:3,section:'Principles of American Democracy',q:'Which example best shows checks and balances?',o:{A:'Citizens voting in local elections',B:'The president vetoing a bill passed by Congress',C:'A state collecting sales taxes',D:'A city council passing zoning rules'},a:'B',x:'A veto is one branch checking the action of another branch.'},
+{n:4,section:'Principles of American Democracy',q:'Which phrase best describes rule of law?',o:{A:'Leaders may ignore laws during emergencies',B:'The law applies to citizens and government officials alike',C:'Courts create all laws',D:'States may reject any federal law they dislike'},a:'B',x:'Rule of law means no person, including government officials, is above the law.'},
+{n:5,section:'Principles of American Democracy',q:'Which form of government allows citizens to elect representatives to make laws on their behalf?',o:{A:'Republic',B:'Absolute monarchy',C:'Oligarchy',D:'Theocracy'},a:'A',x:'A republic is a representative form of government based on the people\'s authority.'},
+{n:6,section:'Principles of American Democracy',q:'Which concept is most directly connected to natural rights?',o:{A:'Rights exist only when granted by a king',B:'Rights such as life and liberty belong to people by nature',C:'Rights are limited to elected officials',D:'Rights can never be protected by government'},a:'B',x:'Natural-rights theory holds that people possess basic rights independent of government.'},
+{n:7,section:'Principles of American Democracy',q:'A constitution limits what government officials may do. What principle does this best demonstrate?',o:{A:'Limited government',B:'Imperial rule',C:'Party discipline',D:'Inherited authority'},a:'A',x:'Limited government means government power is restricted by law.'},
+{n:8,section:'Principles of American Democracy',q:'Which action is an example of civic participation?',o:{A:'Ignoring jury summons',B:'Voting in a school board election',C:'Refusing to follow court orders',D:'Paying a private membership fee'},a:'B',x:'Voting is a core form of civic participation in a constitutional republic.'},
+{n:9,section:'Principles of American Democracy',q:'Which ancient civilization most influenced the idea of a republic?',o:{A:'Rome',B:'Persia',C:'Egypt',D:'Babylon'},a:'A',x:'Ancient Rome influenced later republican ideas, including representation and civic duty.'},
+{n:10,section:'Principles of American Democracy',q:'Which ancient society is most associated with direct democracy among citizens?',o:{A:'Athens',B:'Sparta',C:'Carthage',D:'Macedonia'},a:'A',x:'Ancient Athens is strongly associated with direct citizen participation in government.'},
+{n:11,section:'Principles of American Democracy',q:'Why is federalism important in the United States?',o:{A:'It gives all power to local governments',B:'It divides power between national and state governments',C:'It removes the need for courts',D:'It makes elections unnecessary'},a:'B',x:'Federalism divides governing authority between national and state levels.'},
+{n:12,section:'Principles of American Democracy',q:'Which phrase best describes individual rights?',o:{A:'Government powers that cannot be questioned',B:'Personal freedoms and protections held by people',C:'Privileges reserved only for judges',D:'Rules created by political parties'},a:'B',x:'Individual rights are personal liberties and legal protections.'},
+{n:13,section:'Principles of American Democracy',q:'Which situation best illustrates majority rule with minority rights?',o:{A:'A winning group may silence all opposition',B:'A majority passes a law, but the law may not violate constitutional rights',C:'A small group cancels an election',D:'A judge decides laws should not apply to unpopular groups'},a:'B',x:'Democracy allows majority decisions, but constitutional rights protect minorities.'},
+{n:14,section:'Principles of American Democracy',q:'Which principle is reflected when voters can remove elected officials by voting for someone else?',o:{A:'Accountability',B:'Aristocracy',C:'Extradition',D:'Judicial immunity'},a:'A',x:'Elections make officials accountable to the people.'},
+{n:15,section:'Principles of American Democracy',q:'Which idea is most associated with social contract theory?',o:{A:'People create government to protect rights and promote order',B:'Kings inherit power from God',C:'Military leaders should rule during peace',D:'Courts should write tax laws'},a:'A',x:'Social contract theory says people agree to form government for protection and order.'},
+{n:16,section:'Principles of American Democracy',q:'Which example best shows political equality?',o:{A:'Only landowners may vote',B:'Each eligible citizen has one vote',C:'The wealthy receive extra representation',D:'Officials inherit their offices'},a:'B',x:'Political equality means citizens have equal political status, such as one person, one vote.'},
+{n:17,section:'Principles of American Democracy',q:'Which term means a law is unfairly vague or applied without proper legal procedures?',o:{A:'Due process violation',B:'Popular sovereignty',C:'Bicameralism',D:'Suffrage'},a:'A',x:'Due process requires fair legal procedures before government deprives a person of life, liberty, or property.'},
+{n:18,section:'Principles of American Democracy',q:'Which example best reflects freedom of expression?',o:{A:'Peacefully criticizing a government policy',B:'Counterfeiting money',C:'Threatening a witness',D:'Destroying public property'},a:'A',x:'Peaceful political speech is protected expression.'},
+{n:19,section:'Principles of American Democracy',q:'Which principle is most threatened when one branch of government controls the other two branches completely?',o:{A:'Separation of powers',B:'Naturalization',C:'Eminent domain',D:'Census representation'},a:'A',x:'Separation of powers prevents one branch from dominating the entire government.'},
+{n:20,section:'Principles of American Democracy',q:'Why did Enlightenment ideas matter to American founding principles?',o:{A:'They supported absolute monarchy',B:'They emphasized reason, natural rights, and government by consent',C:'They rejected written constitutions',D:'They required one national religion'},a:'B',x:'Enlightenment thinkers influenced ideas about rights, reason, consent, and limited government.'},
+{n:21,section:'Structure and Function of U.S. Government',q:'Which branch of the U.S. government makes federal laws?',o:{A:'Executive',B:'Judicial',C:'Legislative',D:'Bureaucratic'},a:'C',x:'Congress, the legislative branch, makes federal laws.'},
+{n:22,section:'Structure and Function of U.S. Government',q:'Which branch of the U.S. government interprets whether laws are constitutional?',o:{A:'Legislative',B:'Executive',C:'Judicial',D:'Administrative'},a:'C',x:'Federal courts, especially the Supreme Court, interpret the Constitution.'},
+{n:23,section:'Structure and Function of U.S. Government',q:'What is the primary duty of the executive branch?',o:{A:'Passing laws',B:'Interpreting laws',C:'Enforcing and implementing laws',D:'Ratifying treaties alone'},a:'C',x:'The executive branch, led by the president, is responsible for implementing and enforcing laws.'},
+{n:24,section:'Structure and Function of U.S. Government',q:'How many senators does each U.S. state have?',o:{A:'One',B:'Two',C:'Three',D:'It depends on population'},a:'B',x:'Each state has two senators regardless of population.'},
+{n:25,section:'Structure and Function of U.S. Government',q:'How are the number of House seats determined for each state?',o:{A:'Equal for all states',B:'Based on state population',C:'Appointed by the president',D:'Chosen by state legislatures'},a:'B',x:'House seats are apportioned based on each state\'s population from the census.'},
+{n:26,section:'Structure and Function of U.S. Government',q:'What is required to override a presidential veto?',o:{A:'Simple majority in one house',B:'Approval by the Supreme Court',C:'Two-thirds majority in both houses',D:'A national referendum'},a:'C',x:'Congress can override a veto with a two-thirds majority in both the House and Senate.'},
+{n:27,section:'Structure and Function of U.S. Government',q:'Which court has final authority over federal constitutional questions?',o:{A:'U.S. Court of Appeals',B:'U.S. District Courts',C:'U.S. Supreme Court',D:'State Supreme Courts'},a:'C',x:'The U.S. Supreme Court is the highest court for constitutional questions.'},
+{n:28,section:'Structure and Function of U.S. Government',q:'What is the minimum age requirement to become president of the United States?',o:{A:'25',B:'30',C:'35',D:'40'},a:'C',x:'The Constitution requires the president to be at least 35 years old.'},
+{n:29,section:'Structure and Function of U.S. Government',q:'How long is a U.S. senator\'s term in office?',o:{A:'2 years',B:'4 years',C:'6 years',D:'8 years'},a:'C',x:'U.S. senators serve six-year terms.'},
+{n:30,section:'Structure and Function of U.S. Government',q:'What is the role of the Electoral College?',o:{A:'To elect members of Congress',B:'To formally elect the president and vice president',C:'To select Supreme Court justices',D:'To certify state laws'},a:'B',x:'The Electoral College is the formal mechanism for electing the president and vice president.'},
+{n:31,section:'Structure and Function of U.S. Government',q:'Who has the power to declare war according to the Constitution?',o:{A:'The president alone',B:'The Supreme Court',C:'Congress',D:'The Joint Chiefs of Staff'},a:'C',x:'Article I gives Congress the power to declare war.'},
+{n:32,section:'Structure and Function of U.S. Government',q:'Which amendment limits the president to two terms in office?',o:{A:'Twentieth Amendment',B:'Twenty-Second Amendment',C:'Twenty-Fifth Amendment',D:'Seventeenth Amendment'},a:'B',x:'The Twenty-Second Amendment limits the president to two elected terms.'},
+{n:33,section:'Structure and Function of U.S. Government',q:'What is impeachment?',o:{A:'Removal from office by the Supreme Court',B:'A formal charge against a federal official by the House of Representatives',C:'A vote to re-elect an official',D:'The president\'s veto of a bill'},a:'B',x:'Impeachment is the House\'s formal charge that starts removal proceedings.'},
+{n:34,section:'Structure and Function of U.S. Government',q:'Which chamber of Congress has the power to try an impeached official?',o:{A:'House of Representatives',B:'Senate',C:'Supreme Court',D:'Cabinet'},a:'B',x:'The Senate holds the trial after the House impeaches an official.'},
+{n:35,section:'Structure and Function of U.S. Government',q:'Which branch of government has the power to ratify treaties?',o:{A:'Executive branch acting alone',B:'Senate with two-thirds approval',C:'House of Representatives',D:'Supreme Court'},a:'B',x:'The Senate must approve treaties by a two-thirds vote.'},
+{n:36,section:'Structure and Function of U.S. Government',q:'What does the Tenth Amendment say about powers not given to the federal government?',o:{A:'They are lost permanently',B:'They belong to the states or the people',C:'They transfer to the Supreme Court',D:'Congress may claim them at any time'},a:'B',x:'The Tenth Amendment reserves non-delegated powers to the states or the people.'},
+{n:37,section:'Structure and Function of U.S. Government',q:'Which body must confirm presidential appointments such as federal judges?',o:{A:'House of Representatives',B:'Electoral College',C:'Senate',D:'Cabinet'},a:'C',x:'The Senate confirms presidential nominees to federal positions.'},
+{n:38,section:'Structure and Function of U.S. Government',q:'Which clause of the Constitution makes federal law supreme over conflicting state laws?',o:{A:'Commerce Clause',B:'Supremacy Clause',C:'Necessary and Proper Clause',D:'Equal Protection Clause'},a:'B',x:'The Supremacy Clause establishes that federal law is the supreme law of the land.'},
+{n:39,section:'Structure and Function of U.S. Government',q:'What is the purpose of the Necessary and Proper Clause?',o:{A:'To allow Congress to pass laws needed to carry out its duties',B:'To give the president authority to dissolve Congress',C:'To limit the Supreme Court\'s jurisdiction',D:'To require balanced budgets'},a:'A',x:'The Necessary and Proper Clause allows Congress to make laws needed to execute its powers.'},
+{n:40,section:'Structure and Function of U.S. Government',q:'Which amendment changed the election of senators from state legislative selection to direct popular vote?',o:{A:'Fifteenth Amendment',B:'Seventeenth Amendment',C:'Nineteenth Amendment',D:'Twenty-Sixth Amendment'},a:'B',x:'The Seventeenth Amendment provided for direct popular election of U.S. senators.'},
+{n:41,section:'Founding Documents and Historical Influences',q:'What is the main argument of the Declaration of Independence?',o:{A:'The colonies wanted to remain part of Britain with more rights',B:'The colonies were justified in seeking independence because of violations of natural rights',C:'The states needed a stronger national government',D:'Congress should control the military'},a:'B',x:'The Declaration argued that Britain violated natural rights, justifying independence.'},
+{n:42,section:'Founding Documents and Historical Influences',q:'Which phrase from the Declaration of Independence reflects natural rights theory?',o:{A:'We the People',B:'All men are created equal, endowed with unalienable rights',C:'Congress shall make no law',D:'Separate but equal'},a:'B',x:'That phrase echoes Locke\'s natural rights theory of life, liberty, and the pursuit of happiness.'},
+{n:43,section:'Founding Documents and Historical Influences',q:'Which philosopher most influenced the Declaration of Independence\'s ideas about natural rights and government by consent?',o:{A:'John Locke',B:'Niccolò Machiavelli',C:'Karl Marx',D:'Louis XIV'},a:'A',x:'Locke\'s ideas about natural rights and consent strongly influenced the Declaration.'},
+{n:44,section:'Founding Documents and Historical Influences',q:'What was a major weakness of the Articles of Confederation?',o:{A:'The national government lacked power to tax effectively',B:'The president had too much power',C:'The Supreme Court controlled Congress',D:'The states had no power'},a:'A',x:'Under the Articles, the national government was weak and could not effectively tax.'},
+{n:45,section:'Founding Documents and Historical Influences',q:'Why was the U.S. Constitution written after the Articles of Confederation?',o:{A:'To create a stronger national government while still limiting power',B:'To return authority to the British monarchy',C:'To eliminate state governments',D:'To create a national church'},a:'A',x:'The Constitution strengthened the national government while preserving limits and federalism.'},
+{n:46,section:'Founding Documents and Historical Influences',q:'Which document begins with the phrase "We the People"?',o:{A:'U.S. Constitution',B:'Magna Carta',C:'Monroe Doctrine',D:'Emancipation Proclamation'},a:'A',x:'The Preamble to the U.S. Constitution begins "We the People."'},
+{n:47,section:'Founding Documents and Historical Influences',q:'What is the main purpose of the Preamble to the U.S. Constitution?',o:{A:'To introduce the goals and authority of the Constitution',B:'To list every federal crime',C:'To explain state tax rates',D:'To name all Supreme Court justices'},a:'A',x:'The Preamble states broad purposes such as justice, defense, welfare, and liberty.'},
+{n:48,section:'Founding Documents and Historical Influences',q:'Which founding document first served as the nation\'s governing framework before the Constitution?',o:{A:'Articles of Confederation',B:'Bill of Rights',C:'Declaration of Sentiments',D:'Mayflower Compact'},a:'A',x:'The Articles of Confederation were the first national framework of government.'},
+{n:49,section:'Founding Documents and Historical Influences',q:'Which document was written to persuade states to ratify the Constitution?',o:{A:'The Federalist Papers',B:'Common Sense only',C:'Monroe Doctrine',D:'Seneca Falls Declaration'},a:'A',x:'The Federalist Papers argued in favor of ratifying the Constitution.'},
+{n:50,section:'Founding Documents and Historical Influences',q:'Which Anti-Federalist concern led most directly to adding the Bill of Rights?',o:{A:'Fear that individual liberties needed stronger protection',B:'Fear that the national government was too weak to tax',C:'Fear that states had too much freedom of religion',D:'Fear that the president could not veto bills'},a:'A',x:'Anti-Federalists demanded explicit protection for individual rights.'},
+{n:51,section:'Founding Documents and Historical Influences',q:'Which document is an early example of self-government by English settlers in North America?',o:{A:'Mayflower Compact',B:'Treaty of Paris 1898',C:'Pendleton Act',D:'Kansas-Nebraska Act'},a:'A',x:'The Mayflower Compact is an early colonial agreement for self-government.'},
+{n:52,section:'Founding Documents and Historical Influences',q:'What idea from the Magna Carta influenced American constitutionalism?',o:{A:'Government is subject to law',B:'The king may rule without limits',C:'Only nobles can vote for president',D:'Courts may not review legal disputes'},a:'A',x:'The Magna Carta helped develop the principle that rulers are limited by law.'},
+{n:53,section:'Founding Documents and Historical Influences',q:'Which document influenced the abolition language later seen in the Thirteenth Amendment?',o:{A:'Northwest Ordinance',B:'Articles of Confederation',C:'Monroe Doctrine',D:'Federalist No. 51'},a:'A',x:'The Northwest Ordinance prohibited slavery in the Northwest Territory and influenced later antislavery language.'},
+{n:54,section:'Founding Documents and Historical Influences',q:'Which statement best describes the Declaration of Sentiments from Seneca Falls?',o:{A:'It used the language of natural rights to argue for women\'s equality',B:'It created the first national bank',C:'It ended the Civil War',D:'It established judicial review'},a:'A',x:'The Declaration of Sentiments echoed the Declaration of Independence to argue for women\'s rights.'},
+{n:55,section:'Founding Documents and Historical Influences',q:'Which pamphlet helped persuade many colonists to support independence from Britain?',o:{A:'Common Sense',B:'Federalist No. 78',C:'The Monroe Doctrine',D:'The Articles of Confederation'},a:'A',x:'Thomas Paine\'s Common Sense argued for independence in clear language.'},
+{n:56,section:'Founding Documents and Historical Influences',q:'Why did many colonists object to British taxes before the American Revolution?',o:{A:'They believed taxation without representation violated their rights',B:'They wanted Parliament to increase taxes',C:'They believed only royal governors could write newspapers',D:'They opposed all forms of trade'},a:'A',x:'Colonists argued that Parliament taxed them without their representation.'},
+{n:57,section:'Founding Documents and Historical Influences',q:'Which compromise created a bicameral Congress with one chamber based on population and one with equal state representation?',o:{A:'Great Compromise',B:'Missouri Compromise',C:'Three-Fifths Compromise',D:'Compromise of 1877'},a:'A',x:'The Great Compromise created the House and Senate structure.'},
+{n:58,section:'Founding Documents and Historical Influences',q:'Who is often called the "Father of the Constitution" because of his role at the Constitutional Convention?',o:{A:'James Madison',B:'Thomas Jefferson',C:'Andrew Jackson',D:'Patrick Henry'},a:'A',x:'James Madison is commonly called the Father of the Constitution.'},
+{n:59,section:'Founding Documents and Historical Influences',q:'Which document warned European powers against new colonization in the Western Hemisphere?',o:{A:'Monroe Doctrine',B:'Bill of Rights',C:'Northwest Ordinance',D:'Mayflower Compact'},a:'A',x:'The Monroe Doctrine opposed further European colonization in the Western Hemisphere.'},
+{n:60,section:'Founding Documents and Historical Influences',q:'Which founding-era debate centered on whether the Constitution gave too much power to the national government?',o:{A:'Federalists versus Anti-Federalists',B:'Whigs versus Populists',C:'Labor versus management',D:'Isolationists versus interventionists'},a:'A',x:'Federalists supported ratification, while Anti-Federalists feared excessive central power.'},
+{n:61,section:'Landmark Cases, Amendments, and Government Actions',q:'Which Supreme Court case established judicial review?',o:{A:'Marbury v. Madison',B:'Brown v. Board of Education',C:'Gideon v. Wainwright',D:'Plessy v. Ferguson'},a:'A',x:'Marbury v. Madison established the Court\'s power to declare laws unconstitutional.'},
+{n:62,section:'Landmark Cases, Amendments, and Government Actions',q:'Which case upheld implied powers and national supremacy in a dispute involving a national bank?',o:{A:'McCulloch v. Maryland',B:'Miranda v. Arizona',C:'Korematsu v. United States',D:'Dred Scott v. Sandford'},a:'A',x:'McCulloch v. Maryland supported implied powers and national supremacy.'},
+{n:63,section:'Landmark Cases, Amendments, and Government Actions',q:'Which case expanded federal power over interstate commerce?',o:{A:'Gibbons v. Ogden',B:'Plessy v. Ferguson',C:'Gideon v. Wainwright',D:'Baker v. Carr'},a:'A',x:'Gibbons v. Ogden interpreted federal commerce power broadly.'},
+{n:64,section:'Landmark Cases, Amendments, and Government Actions',q:'Which Supreme Court decision upheld racial segregation under the "separate but equal" doctrine?',o:{A:'Plessy v. Ferguson',B:'Brown v. Board of Education',C:'Tinker v. Des Moines',D:'Mapp v. Ohio'},a:'A',x:'Plessy v. Ferguson upheld segregation under separate but equal.'},
+{n:65,section:'Landmark Cases, Amendments, and Government Actions',q:'Which Supreme Court case declared racial segregation in public schools unconstitutional?',o:{A:'Brown v. Board of Education',B:'Korematsu v. United States',C:'Schenck v. United States',D:'Dred Scott v. Sandford'},a:'A',x:'Brown v. Board of Education rejected school segregation as unconstitutional.'},
+{n:66,section:'Landmark Cases, Amendments, and Government Actions',q:'Which case required states to provide attorneys to defendants charged with serious crimes who cannot afford one?',o:{A:'Gideon v. Wainwright',B:'Marbury v. Madison',C:'Plessy v. Ferguson',D:'Bush v. Gore'},a:'A',x:'Gideon v. Wainwright applied the right to counsel to state felony cases.'},
+{n:67,section:'Landmark Cases, Amendments, and Government Actions',q:'Which case is associated with police warnings about the right to remain silent and the right to an attorney?',o:{A:'Miranda v. Arizona',B:'McCulloch v. Maryland',C:'Dred Scott v. Sandford',D:'Engel v. Vitale'},a:'A',x:'Miranda v. Arizona led to Miranda warnings during custodial interrogation.'},
+{n:68,section:'Landmark Cases, Amendments, and Government Actions',q:'Which case upheld Japanese American internment during World War II and is often cited as a failure to protect civil liberties?',o:{A:'Korematsu v. United States',B:'Brown v. Board of Education',C:'Gideon v. Wainwright',D:'District of Columbia v. Heller'},a:'A',x:'Korematsu upheld wartime internment and is widely criticized for subordinating civil liberties to national security.'},
+{n:69,section:'Landmark Cases, Amendments, and Government Actions',q:'Which case held that enslaved people and their descendants were not U.S. citizens and intensified sectional conflict before the Civil War?',o:{A:'Dred Scott v. Sandford',B:'Mapp v. Ohio',C:'Tinker v. Des Moines',D:'Baker v. Carr'},a:'A',x:'Dred Scott denied citizenship to enslaved people and helped deepen conflict over slavery.'},
+{n:70,section:'Landmark Cases, Amendments, and Government Actions',q:'Which federal law banned discrimination in many public accommodations and employment practices?',o:{A:'Civil Rights Act of 1964',B:'Pendleton Act',C:'Homestead Act',D:'Bland-Allison Act'},a:'A',x:'The Civil Rights Act of 1964 banned many forms of discrimination in public accommodations and employment.'},
+{n:71,section:'Landmark Cases, Amendments, and Government Actions',q:'Which federal law targeted racial discrimination in voting practices?',o:{A:'Voting Rights Act of 1965',B:'Sherman Antitrust Act',C:'Interstate Commerce Act',D:'Social Security Act'},a:'A',x:'The Voting Rights Act of 1965 addressed discriminatory voting barriers.'},
+{n:72,section:'Landmark Cases, Amendments, and Government Actions',q:'Which law created a federal system of old-age pensions and unemployment insurance?',o:{A:'Social Security Act',B:'Pendleton Act',C:'Pure Food and Drug Act',D:'Fair Housing Act'},a:'A',x:'The Social Security Act created major federal social insurance programs.'},
+{n:73,section:'Landmark Cases, Amendments, and Government Actions',q:'Which law created federal oversight of workplace safety standards?',o:{A:'Occupational Safety and Health Act',B:'Interstate Commerce Act',C:'Morrill Act',D:'Dawes Act'},a:'A',x:'OSHA established federal workplace safety and health standards.'},
+{n:74,section:'Landmark Cases, Amendments, and Government Actions',q:'Which law was an early federal effort to regulate railroad rates and interstate transportation?',o:{A:'Interstate Commerce Act',B:'Civil Rights Act',C:'Pendleton Act',D:'Neutrality Act'},a:'A',x:'The Interstate Commerce Act regulated interstate railroads and transportation practices.'},
+{n:75,section:'Landmark Cases, Amendments, and Government Actions',q:'Which law was designed to limit monopolies and promote competition?',o:{A:'Sherman Antitrust Act',B:'Social Security Act',C:'Voting Rights Act',D:'Selective Service Act'},a:'A',x:'The Sherman Antitrust Act targeted monopolistic business practices.'},
+{n:76,section:'Landmark Cases, Amendments, and Government Actions',q:'Which executive action declared freedom for enslaved people in Confederate-controlled areas during the Civil War?',o:{A:'Emancipation Proclamation',B:'Monroe Doctrine',C:'Marshall Plan',D:'Truman Doctrine'},a:'A',x:'The Emancipation Proclamation declared enslaved people in rebelling areas to be free.'},
+{n:77,section:'Landmark Cases, Amendments, and Government Actions',q:'Which event led to the resignation of President Richard Nixon?',o:{A:'Watergate scandal',B:'XYZ Affair',C:'Teapot Dome only',D:'Iran-Contra hearings'},a:'A',x:'The Watergate scandal led to Nixon\'s resignation.'},
+{n:78,section:'Landmark Cases, Amendments, and Government Actions',q:'Which program is most associated with Franklin D. Roosevelt\'s response to the Great Depression?',o:{A:'New Deal',B:'Great Society',C:'Fair Deal',D:'Square Deal'},a:'A',x:'FDR\'s New Deal expanded federal relief, recovery, and reform efforts during the Great Depression.'},
+{n:79,section:'Landmark Cases, Amendments, and Government Actions',q:'Which program is most associated with Lyndon B. Johnson\'s efforts against poverty and racial injustice?',o:{A:'Great Society',B:'New Deal',C:'New Federalism',D:'Return to Normalcy'},a:'A',x:'Johnson\'s Great Society included anti-poverty and civil rights initiatives.'},
+{n:80,section:'Landmark Cases, Amendments, and Government Actions',q:'Which amendment eliminated poll taxes in federal elections?',o:{A:'Twenty-Fourth Amendment',B:'Sixteenth Amendment',C:'Seventeenth Amendment',D:'Twenty-Second Amendment'},a:'A',x:'The Twenty-Fourth Amendment prohibited poll taxes in federal elections.'}
+];
+
+const SECTIONS = [...new Set(QUESTIONS.map(q => q.section))];
+const SECTION_ICONS = {'Principles of American Democracy':'⚖️','Structure and Function of U.S. Government':'🏛️','Founding Documents and Historical Influences':'📜','Landmark Cases, Amendments, and Government Actions':'⚖️'};
+
+let answers = {};
+let currentQ = 0;
+let reviewMode = false;
+let missedOnly = false;
+let missedQs = [];
+
+// ── STORAGE ──
+function load() { try { answers = JSON.parse(localStorage.getItem('fcle_answers') || '{}'); } catch(e) { answers = {}; } }
+function save() { try { localStorage.setItem('fcle_answers', JSON.stringify(answers)); } catch(e) {} }
+
+// ── SCREENS ──
+function show(id) {
+  ['homeScreen','quizScreen','resultsScreen'].forEach(s => document.getElementById(s).style.display = s === id ? 'block' : 'none');
+}
+
+function startApp() {
+  document.getElementById('splash').style.display = 'none';
+  document.getElementById('appHeader').style.display = 'block';
+  load();
+  renderHome();
+  show('homeScreen');
+  checkInstallBanner();
+}
+
+function goHome() {
+  document.getElementById('backBtn').style.display = 'none';
+  document.getElementById('headerTitle').textContent = 'FCLE Practice Exam';
+  reviewMode = false; missedOnly = false; missedQs = [];
+  renderHome();
+  show('homeScreen');
+}
+
+// ── HOME ──
+function renderHome() {
+  const answered = Object.keys(answers).length;
+  document.getElementById('homeAnswered').textContent = answered;
+  document.getElementById('progressPill').textContent = `${answered} / 80`;
+  document.getElementById('progressFill').style.width = (answered / 80 * 100) + '%';
+
+  // Score if submitted
+  let correct = 0;
+  QUESTIONS.forEach(q => { if (answers[q.n] === q.a) correct++; });
+  const pct = answered > 0 ? Math.round(correct / QUESTIONS.length * 100) : null;
+  document.getElementById('homePct').textContent = pct !== null ? pct + '%' : '—';
+
+  // Section list
+  const sl = document.getElementById('sectionList');
+  sl.innerHTML = SECTIONS.map(sec => {
+    const qs = QUESTIONS.filter(q => q.section === sec);
+    const ans = qs.filter(q => answers[q.n]).length;
+    const firstQ = QUESTIONS.findIndex(q => q.section === sec);
+    return `<div class="section-row" onclick="openQuiz(${firstQ})">
+      <div class="section-icon">${SECTION_ICONS[sec] || '📋'}</div>
+      <div class="section-info">
+        <div class="section-name">${sec}</div>
+        <div class="section-meta">${ans} of ${qs.length} answered</div>
+        <div class="mini-bar"><div class="mini-bar-fill" style="width:${ans/qs.length*100}%"></div></div>
+      </div>
+      <div class="section-chevron">›</div>
+    </div>`;
+  }).join('');
+}
+
+// ── QUIZ ──
+function openQuiz(idx) {
+  currentQ = idx;
+  reviewMode = false; missedOnly = false;
+  document.getElementById('backBtn').style.display = 'flex';
+  renderQuestion();
+  show('quizScreen');
+}
+
+function reviewQuiz() {
+  currentQ = 0;
+  reviewMode = true; missedOnly = false;
+  document.getElementById('backBtn').style.display = 'flex';
+  renderQuestion();
+  show('quizScreen');
+}
+
+function showMissed() {
+  missedQs = QUESTIONS.filter(q => answers[q.n] !== q.a).map(q => QUESTIONS.indexOf(q));
+  if (missedQs.length === 0) { alert('No missed questions!'); return; }
+  submitTest(true);
+  currentQ = 0;
+  reviewMode = true; missedOnly = true;
+  document.getElementById('backBtn').style.display = 'flex';
+  renderQuestion();
+  show('quizScreen');
+}
+
+function getQList() { return missedOnly ? missedQs : QUESTIONS.map((_,i) => i); }
+
+function renderQuestion() {
+  const list = getQList();
+  const listIdx = missedOnly ? currentQ : currentQ;
+  const qIdx = list[listIdx];
+  const item = QUESTIONS[qIdx];
+  const pos = listIdx + 1;
+  const total = list.length;
+
+  document.getElementById('headerTitle').textContent = `Q${item.n} of ${QUESTIONS.length}`;
+  document.getElementById('progressPill').textContent = `${pos} / ${total}`;
+  document.getElementById('progressFill').style.width = (pos / total * 100) + '%';
+  document.getElementById('nextBtn').disabled = false;
+  if (pos === total) document.getElementById('nextBtn').textContent = reviewMode ? 'Done' : 'Finish →';
+  else document.getElementById('nextBtn').textContent = 'Next →';
+
+  const userAns = answers[item.n];
+  const opts = Object.entries(item.o).map(([letter, text]) => {
+    let cls = 'opt-label';
+    if (reviewMode) {
+      if (letter === item.a) cls += ' correct-ans';
+      else if (letter === userAns) cls += ' wrong-ans';
+    } else if (userAns === letter) cls += ' selected';
+    return `<label class="${cls}">
+      <input type="radio" name="opt" value="${letter}" ${userAns === letter ? 'checked' : ''} ${reviewMode ? 'disabled' : ''}/>
+      <div class="opt-circle">${letter}</div>
+      <div class="opt-text">${text}</div>
+    </label>`;
+  }).join('');
+
+  const passage = item.p ? `<div class="q-passage">${item.p}</div>` : '';
+  const feedbackCls = reviewMode ? (userAns === item.a ? 'correct' : 'incorrect') : '';
+  const feedbackTxt = reviewMode
+    ? (userAns === item.a ? `✓ Correct! ${item.x}` : `✗ ${userAns ? 'You chose ' + userAns + '. ' : 'Unanswered. '}Correct: ${item.a}. ${item.x}`)
+    : '';
+
+  document.getElementById('questionWrap').innerHTML = `
+    <div class="q-counter">Question ${item.n} of 80</div>
+    <div class="q-section-tag">${item.section}</div>
+    <div class="q-text">${item.q}</div>
+    ${passage}
+    <div class="options" id="optList">${opts}</div>
+    <div class="feedback-box ${feedbackCls} ${reviewMode ? 'show' : ''}" id="feedbackBox">${feedbackTxt}</div>
+  `;
+
+  if (!reviewMode) {
+    document.querySelectorAll('input[name="opt"]').forEach(inp => {
+      inp.addEventListener('change', e => {
+        answers[item.n] = e.target.value;
+        save();
+        document.querySelectorAll('.opt-label').forEach(l => l.classList.remove('selected'));
+        e.target.closest('.opt-label').classList.add('selected');
+      });
+    });
+  }
+
+  window.scrollTo(0, 0);
+}
+
+function prevQ() {
+  if (currentQ > 0) { currentQ--; renderQuestion(); }
+  else goHome();
+}
+
+function nextQ() {
+  const list = getQList();
+  if (currentQ < list.length - 1) { currentQ++; renderQuestion(); }
+  else if (reviewMode) goHome();
+  else submitTest();
+}
+
+// ── SUBMIT ──
+function submitTest(silent = false) {
+  let correct = 0, unanswered = 0;
+  const sectionStats = {};
+  QUESTIONS.forEach(item => {
+    if (!sectionStats[item.section]) sectionStats[item.section] = {correct:0, total:0};
+    sectionStats[item.section].total++;
+    const u = answers[item.n];
+    if (!u) unanswered++;
+    else if (u === item.a) { correct++; sectionStats[item.section].correct++; }
+  });
+
+  if (silent) return;
+
+  const pct = Math.round(correct / QUESTIONS.length * 100);
+  const pass = pct >= 60;
+
+  document.getElementById('scoreRing').style.setProperty('--pct', `${pct}%`);
+  document.getElementById('resPct').textContent = pct + '%';
+  document.getElementById('resTitle').textContent = pass ? '🎉 Great Work!' : '📚 Keep Studying';
+  const verdict = document.getElementById('resVerdict');
+  verdict.textContent = pass
+    ? `${correct} / 80 correct — passing-range score!`
+    : `${correct} / 80 correct — aim for 48+ (60%). ${unanswered ? unanswered + ' unanswered.' : ''}`;
+  verdict.className = 'results-verdict ' + (pass ? 'pass' : 'fail');
+
+  document.getElementById('resultsTable').innerHTML = Object.entries(sectionStats).map(([sec, v]) => `
+    <div class="rt-row">
+      <div class="rt-section">${sec}</div>
+      <div class="rt-score">${v.correct}/${v.total}</div>
+      <div class="rt-pct">${Math.round(v.correct/v.total*100)}%</div>
+    </div>`).join('');
+
+  document.getElementById('backBtn').style.display = 'flex';
+  document.getElementById('headerTitle').textContent = 'Results';
+  document.getElementById('progressPill').textContent = `${pct}%`;
+  document.getElementById('progressFill').style.width = pct + '%';
+  show('resultsScreen');
+  window.scrollTo(0, 0);
+}
+
+function resetTest() {
+  if (!confirm('Clear all answers and start over?')) return;
+  answers = {};
+  localStorage.removeItem('fcle_answers');
+  renderHome();
+}
+
+// ── PWA / INSTALL ──
+function checkInstallBanner() {
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isStandalone = window.navigator.standalone;
+  if (isIOS && !isStandalone && !localStorage.getItem('installDismissed')) {
+    document.getElementById('installBanner').style.display = 'flex';
+  }
+}
+function dismissInstall() {
+  document.getElementById('installBanner').style.display = 'none';
+  localStorage.setItem('installDismissed', '1');
+}
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>
